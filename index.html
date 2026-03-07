@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Neorodu – Karpet Masjid Premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <script src="products.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">🕋</div>
+    <div class="logo-text">
+      <span>NEORODU</span>
+      <span>Karpet Masjid Premium</span>
+    </div>
+  </a>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" class="active" onclick="scrollTo(0,0);return false">Beranda</a></li>
+    <li><a href="#produk" onclick="document.getElementById('produk').scrollIntoView({behavior:'smooth'});return false">Produk</a></li>
+    <li><a href="#" onclick="openChat();return false">Chat AI</a></li>
+    <li><a href="https://wa.me/6281234567890" target="_blank" style="color:var(--gold-light)">WhatsApp</a></li>
+  </ul>
+
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="closeMenu();scrollTo(0,0)">🏠 Beranda</a>
+  <a href="#" onclick="closeMenu();document.getElementById('produk').scrollIntoView({behavior:'smooth'})">🛒 Produk</a>
+  <a href="#" onclick="closeMenu();openChat()">🤖 Chat AI</a>
+  <a href="https://wa.me/6281234567890" target="_blank">💬 WhatsApp</a>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+
+  <!-- ─── HERO SLIDESHOW ─── -->
+  <div class="slideshow" id="slideshow"></div>
+
+  <!-- ─── PRODUK SECTION ─── -->
+  <section id="produk">
+    <div class="section-header">
+      <div class="section-label">🌼 Koleksi Kami 🌼</div>
+      <h2 class="section-title">🌜 Produk <span>Populer</span> Neorodu🌛</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="category-tabs" id="categoryTabs"></div>
+    <div class="product-grid" id="productGrid"></div>
+  </section>
+
+</main>
+
+<!-- ─── MODAL DETAIL ─── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ─── CHAT WINDOW ─── -->
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-avatar">🕌</div>
+    <div class="chat-header-info">
+      <div class="chat-header-name">Asisten Neorodu</div>
+      <div class="chat-header-status">● Online</div>
+    </div>
+    <button class="chat-header-close" onclick="closeChat()">✕</button>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="quick-replies" id="quickReplies">
+    <button class="quick-btn" onclick="sendQuick('Lihat produk karpet masjid')">🕌 Karpet Masjid</button>
+    <button class="quick-btn" onclick="sendQuick('Rekomendasi sajadah premium')">🙏 Sajadah</button>
+    <button class="quick-btn" onclick="sendQuick('Berapa harga termurah?')">💰 Harga</button>
+    <button class="quick-btn" onclick="sendQuick('Ada promo hari ini?')">🔥 Promo</button>
+  </div>
+  <div class="chat-input-area">
+    <textarea class="chat-input" id="chatInput" placeholder="Tanyakan tentang produk..." rows="1"
+      onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"
+      oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,100)+'px'"></textarea>
+    <button class="chat-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<button class="chat-toggle" id="chatToggle" onclick="openChat()" title="Chat dengan AI Asisten">🤖</button>
+
+<footer>
+  <div class="footer-logo">🏚 NEORODU</div>
+  <p>Karpet Masjid massa depan</p>
+  <p style="margin-top:12px">
+    <a href="https://wa.me/6289512595271">WhatsApp</a> &nbsp;·&nbsp;
+    <a href="#">Instagram</a> &nbsp;·&nbsp;
+    <a href="#">Email</a>
+  </p>
+  <p style="margin-top:16px">© 2025-2050 Neorodu. Semua hak dilindungi.</p>
+</footer>
+
+<script>
+let currentSlide = 0;
+let slideTimer;
+
+function renderSlideshow() {
+  const container = document.getElementById('slideshow');
+  let html = SLIDES.map((s, i) => `
+    <div class="slide ${i===0?'active':''}" id="slide${i}" style="background:${s.bg}">
+      <div class="slide-badge">${s.badge}</div>
+      <h1>${s.title}</h1>
+      <p>${s.subtitle}</p>
+      <div class="slide-cta">
+        <button class="btn btn-gold" onclick="document.getElementById('produk').scrollIntoView({behavior:'smooth'})">Lihat Produk</button>
+        <button class="btn btn-outline" onclick="openChat()">Chat Sekarang</button>
+      </div>
+    </div>
+  `).join('');
+
+  html += `
+    <button class="slide-arrow prev" onclick="prevSlide()">‹</button>
+    <button class="slide-arrow next" onclick="nextSlide()">›</button>
+    <div class="slide-dots">
+      ${SLIDES.map((_,i)=>`<button class="dot ${i===0?'active':''}" onclick="goSlide(${i})"></button>`).join('')}
+    </div>
+  `;
+  container.innerHTML = html;
+  startSlideTimer();
+}
+
+function goSlide(n) {
+  document.getElementById('slide'+currentSlide).classList.remove('active');
+  document.querySelectorAll('.dot')[currentSlide].classList.remove('active');
+  currentSlide = (n + SLIDES.length) % SLIDES.length;
+  document.getElementById('slide'+currentSlide).classList.add('active');
+  document.querySelectorAll('.dot')[currentSlide].classList.add('active');
+  clearInterval(slideTimer); startSlideTimer();
+}
+function nextSlide(){ goSlide(currentSlide+1); }
+function prevSlide(){ goSlide(currentSlide-1); }
+function startSlideTimer(){ slideTimer = setInterval(()=>goSlide(currentSlide+1), 5000); }
+
+// ════════════════════════════════
+//  CATEGORY TABS
+// ════════════════════════════════
+let activeCategory = 'all';
+
+function renderCategoryTabs() {
+  const tabs = document.getElementById('categoryTabs');
+  tabs.innerHTML = CATEGORIES.map(c => `
+    <button class="cat-tab ${c.id===activeCategory?'active':''}" onclick="setCategory('${c.id}')">
+      ${c.icon} ${c.label}
+    </button>
+  `).join('');
+}
+
+function setCategory(id) {
+  activeCategory = id;
+  renderCategoryTabs();
+  renderProducts();
+}
+
+// ════════════════════════════════
+//  PRODUCT GRID
+// ════════════════════════════════
+function stockBadge(stock) {
+  if(stock===0)  return `<span class="card-badge-stock stock-out">Habis</span>`;
+  if(stock < 15) return `<span class="card-badge-stock stock-low">Sisa ${stock}</span>`;
+  return `<span class="card-badge-stock stock-ok">Tersedia</span>`;
+}
+
+function renderProducts(list) {
+  const products = list || getProductsByCategory(activeCategory);
+  const grid = document.getElementById('productGrid');
+  if(!products.length){
+    grid.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>Produk tidak ditemukan</p></div>`;
+    return;
+  }
+  grid.innerHTML = products.map(p => `
+    <div class="product-card" onclick="openDetail(${p.id})">
+      ${stockBadge(p.stock)}
+      ${p.image
+        ? `<img class="card-img" src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`
+        : ''}
+      <div class="card-img-placeholder" ${p.image?'style="display:none"':''}>🕌</div>
+      <div class="card-body">
+        <div class="card-category">${CATEGORIES.find(c=>c.id===p.category)?.label||p.category}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-rating">
+          <span class="stars">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}</span>
+          <span>${p.rating}</span>
+          <span class="sold-count">(${p.sold} terjual)</span>
+        </div>
+        <div class="card-footer">
+          <div class="card-price">
+            <div class="card-price-amount">${formatPrice(p.price)}</div>
+            <div class="card-price-unit">${p.priceUnit}</div>
+            <div class="card-stock-info">Stok: <strong>${p.stock}</strong></div>
+          </div>
+          <button class="btn-detail" onclick="event.stopPropagation();openDetail(${p.id})">Detail</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════
+//  MODAL DETAIL
+// ════════════════════════════════
+function openDetail(id) {
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  const related = getRelatedProducts(id);
+  const content = document.getElementById('modalContent');
+  content.innerHTML = `
+    <div class="modal-grid">
+      <div>
+        <div class="modal-img-wrap">
+          <img src="${p.image}" alt="${p.name}" onerror="this.src=''" />
+        </div>
+        <div class="sizes-wrap" style="margin-top:16px">
+          ${p.sizes.map((s,i)=>`<span class="size-tag ${i===0?'selected':''}" onclick="selectSize(this)">${s}</span>`).join('')}
+        </div>
+        <div class="features-list">
+          ${p.features.map(f=>`<span class="feature-tag">✓ ${f}</span>`).join('')}
+        </div>
+      </div>
+      <div class="modal-info">
+        <div class="modal-category">${CATEGORIES.find(c=>c.id===p.category)?.label||p.category}</div>
+        <div class="modal-name">${p.name}</div>
+        <div class="modal-price">${formatPrice(p.price)}</div>
+        <div class="modal-price-unit">${p.priceUnit}</div>
+        <div class="modal-meta">
+          <div class="meta-item">
+            <div class="meta-label">Rating</div>
+            <div class="meta-value">⭐ ${p.rating}/5.0</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Terjual</div>
+            <div class="meta-value">${p.sold} pcs</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Stok</div>
+            <div class="meta-value" style="color:${p.stock>10?'var(--green-glow)':'var(--gold)'}">
+              ${p.stock > 0 ? p.stock + ' tersedia' : 'Habis'}
+            </div>
+          </div>
+        </div>
+        <p class="modal-desc">${p.description}</p>
+        <div class="modal-actions">
+          <a class="btn-wa" href="https://wa.me/6281234567890?text=Halo+Neorodu,+saya+tertarik+dengan+${encodeURIComponent(p.name)}" target="_blank">
+            <span>💬</span> Pesan via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+    ${related.length ? `
+    <div class="related-section">
+      <div class="related-title">✦ Produk Serupa</div>
+      <div class="related-grid">
+        ${related.map(r=>`
+          <div class="related-card" onclick="openDetail(${r.id})">
+            <img src="${r.image}" alt="${r.name}" onerror="this.style.display='none'" />
+            <div class="related-card-body">
+              <div class="related-card-name">${r.name}</div>
+              <div class="related-card-price">${formatPrice(r.price)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>` : ''}
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function selectSize(el) {
+  el.closest('.sizes-wrap').querySelectorAll('.size-tag').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function closeModal(e) { if(e.target.id==='modalOverlay') closeModalDirect(); }
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+
+function toggleMenu(){
+  document.getElementById('hamburger').classList.toggle('open');
+  document.getElementById('mobileMenu').classList.toggle('open');
+}
+function closeMenu(){
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobileMenu').classList.remove('open');
+}
+
+
+let chatHistory = [];
+let chatOpen = false;
+
+function openChat(){
+  chatOpen = true;
+  const win = document.getElementById('chatWindow');
+  win.classList.add('open');
+  document.getElementById('chatToggle').style.display='none';
+  if(chatHistory.length===0) addBotMessage(AI_KNOWLEDGE.greeting);
+}
+function closeChat(){
+  chatOpen = false;
+  document.getElementById('chatWindow').classList.remove('open');
+  document.getElementById('chatToggle').style.display='grid';
+}
+
+function addBotMessage(text){
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-bot';
+  div.innerHTML = text.replace(/\n/g,'<br>');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function addUserMessage(text){
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-user';
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function showTyping(){
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-bot msg-typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = `<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping(){
+  const t = document.getElementById('typingIndicator');
+  if(t) t.remove();
+}
+
+async function sendMessage(){
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if(!text) return;
+  inp.value = ''; inp.style.height='auto';
+  addUserMessage(text);
+  chatHistory.push({ role:'user', content: text });
+  document.getElementById('quickReplies').style.display='none';
+  showTyping();
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: AI_KNOWLEDGE.systemPrompt,
+        messages: chatHistory
+      })
+    });
+    const data = await resp.json();
+    removeTyping();
+    const reply = data.content?.[0]?.text || 'Maaf, saya tidak bisa menjawab saat ini.';
+    addBotMessage(reply);
+    chatHistory.push({ role:'assistant', content: reply });
+  } catch(e) {
+    removeTyping();
+    addBotMessage('Maaf, terjadi gangguan koneksi. Silakan hubungi kami via WhatsApp ya! 💬');
+  }
+}
+
+function sendQuick(text){
+  document.getElementById('chatInput').value = text;
+  sendMessage();
+}
+
+// ════════════════════════════════
+//  INIT
+// ════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderSlideshow();
+  renderCategoryTabs();
+  renderProducts();
+});
+</script>
+</body>
+</html>
