@@ -14,8 +14,8 @@ const SLIDES = [
   {
     id: 1,
     title: "Karpet Masjid Premium",
-    subtitle: "Sajadah & Karpet Berkualitas Tinggi untuk Rumah Allah",
-    badge: "⭐ Best Seller 2025",
+    subtitle: "Sajadah & Karpet Berkualitas Tinggi untuk masjid",
+    badge: "⭐ Best Seller 2026",
     bg: "linear-gradient(135deg, #1a4a2e 0%, #2d7a4f 50%, #c9a84c 100%)"
   },
   {
@@ -34,7 +34,7 @@ const SLIDES = [
   },
   {
     id: 4,
-    title: "Diskon Akhir Tahun 20%",
+    title: "Diskon Akhir Ramadhan",
     subtitle: "Dapatkan harga spesial untuk pembelian partai besar",
     badge: "🔥 Promo Spesial",
     bg: "linear-gradient(135deg, #1a2a4a 0%, #2a4a7a 50%, #c9a84c 100%)"
